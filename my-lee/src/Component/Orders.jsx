@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./Navbar";
+import { downloadInvoice } from "../Utils/InvoiceUtil";
 
 const Orders = () => {
   const navigate = useNavigate();
@@ -31,8 +32,8 @@ const Orders = () => {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 py-2 text-sm font-medium rounded-lg transition-all capitalize ${activeTab === tab
-                    ? "bg-gray-900 text-white shadow-md"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  ? "bg-gray-900 text-white shadow-md"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
                   }`}
               >
                 {tab === 'all' ? 'All Orders' : tab}
@@ -93,19 +94,44 @@ const Orders = () => {
                   {/* Right: Status & Action */}
                   <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6 min-w-[140px]">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${order.status === "Delivered"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-blue-100 text-blue-700"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-blue-100 text-blue-700"
                       }`}>
                       {order.status === "Delivered" ? "✓ Delivered" : "🚚 Shipped"}
                     </span>
 
-                    <button
-                      className="text-blue-600 hover:text-blue-800 text-sm font-semibold flex items-center gap-1 group"
-                      onClick={() => navigate("/order-details", { state: { order } })}
-                    >
-                      View Details
-                      <span className="group-hover:translate-x-1 transition-transform">→</span>
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        className="bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 text-xs px-3 py-1 rounded shadow-sm flex items-center gap-1 transition-colors"
+                        onClick={() => {
+                          const invoiceData = {
+                            id: order.orderNumber,
+                            date: order.date,
+                            billTo: { name: "You", address: "Your delivery address", email: "user@example.com" },
+                            shipTo: { name: "You", address: "Your delivery address" },
+                            items: order.items.map(item => ({
+                              name: item.name,
+                              price: item.price || 0,
+                              quantity: 1, // Assuming 1 for simplicity if not in data
+                              total: item.price || 0
+                            })),
+                            subtotal: order.total * 0.9, // Mock subtotal
+                            tax: order.total * 0.1, // Mock tax
+                            total: order.total
+                          };
+                          downloadInvoice(invoiceData);
+                        }}
+                      >
+                        📄 Invoice
+                      </button>
+                      <button
+                        className="text-blue-600 hover:text-blue-800 text-sm font-semibold flex items-center gap-1 group"
+                        onClick={() => navigate("/order-details", { state: { order } })}
+                      >
+                        View Details
+                        <span className="group-hover:translate-x-1 transition-transform">→</span>
+                      </button>
+                    </div>
                   </div>
 
                 </div>

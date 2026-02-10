@@ -8,11 +8,11 @@ export default function SellerInventory() {
 
   useEffect(() => {
     const demoInventory = [
-      { id: 1, product: "Ultra Slim Laptop", stock: 12, threshold: 5, category: "Electronics" },
-      { id: 2, product: "Bluetooth Speaker", stock: 4, threshold: 5, category: "Audio" },
-      { id: 3, product: "Wireless Headphones", stock: 18, threshold: 8, category: "Audio" },
-      { id: 4, product: "Smart Watch", stock: 2, threshold: 5, category: "Wearable" },
-      { id: 5, product: "Gaming Mouse", stock: 0, threshold: 10, category: "Accessories" },
+      { id: 1, product: "Ultra Slim Laptop", stock: 12, threshold: 5, category: "Electronics", image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=150&q=80" },
+      { id: 2, product: "Bluetooth Speaker", stock: 4, threshold: 5, category: "Audio", image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=150&q=80" },
+      { id: 3, product: "Wireless Headphones", stock: 18, threshold: 8, category: "Audio", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=150&q=80" },
+      { id: 4, product: "Smart Watch", stock: 2, threshold: 5, category: "Wearable", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150&q=80" },
+      { id: 5, product: "Gaming Mouse", stock: 0, threshold: 10, category: "Accessories", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=150&q=80" },
     ];
     setInventory(demoInventory);
   }, []);
@@ -33,7 +33,7 @@ export default function SellerInventory() {
   };
 
   const handleStockSave = () => {
-    if (newStock < 0) return; 
+    if (newStock < 0) return;
     const updatedInventory = inventory.map((item) =>
       item.id === selectedItem.id ? { ...item, stock: Number(newStock) } : item
     );
@@ -110,7 +110,16 @@ export default function SellerInventory() {
                   const status = getStockStatus(item.stock, item.threshold);
                   return (
                     <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="py-4 px-6 text-gray-900 font-medium"><strong>{item.product}</strong></td>
+                      <td className="py-4 px-6 text-gray-900 font-medium">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={item.image}
+                            alt={item.product}
+                            className="w-10 h-10 rounded-lg object-cover border border-gray-100"
+                          />
+                          <span>{item.product}</span>
+                        </div>
+                      </td>
                       <td className="py-4 px-6 text-gray-600">{item.category}</td>
                       <td className="py-4 px-6 text-gray-900 font-medium">
                         {item.stock} units
@@ -139,7 +148,7 @@ export default function SellerInventory() {
         </div>
       </div>
 
-      
+
       {selectedItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform transition-all scale-100">

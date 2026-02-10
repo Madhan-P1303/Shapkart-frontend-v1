@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "./Navbar";
+import StripeContainer from "./StripeContainer";
 
 const Payment = () => {
   const navigate = useNavigate();
@@ -9,20 +10,21 @@ const Payment = () => {
   const items = location.state?.items || [];
   const shippingDetails = location.state?.shippingDetails;
 
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentMethod, setPaymentMethod] = useState("card"); // Default to card to show off Stripe
   const [upiId, setUpiId] = useState("");
 
-  const [card, setCard] = useState({
-    number: "",
-    name: "",
-    expiry: "",
-    cvv: "",
-  });
-
-  const handleCardChange = (e) => {
-    setCard({ ...card, [e.target.name]: e.target.value });
+  // Remove manual card state
+  const handleStripeSuccess = (paymentMethodId) => {
+    navigate("/review", {
+      state: {
+        items,
+        shippingDetails,
+        paymentMethod: "card",
+        paymentMethodId: paymentMethodId, // Pass the Stripe ID
+        upiId: null,
+      },
+    });
   };
-
 
   if (items.length === 0) {
     return (
@@ -47,13 +49,7 @@ const Payment = () => {
 
 
   const reviewOrder = () => {
-    if (paymentMethod === "card") {
-      if (!card.number || !card.name || !card.expiry || !card.cvv) {
-        alert("Please fill all card details");
-        return;
-      }
-    }
-
+    // Logic only for non-card methods now
     if (paymentMethod === "upi") {
       if (!upiId || !upiId.includes("@")) {
         alert("Please enter a valid UPI ID (e.g., user@bank)");
@@ -115,7 +111,7 @@ const Payment = () => {
             <h3 className="text-xl font-bold text-gray-900 mb-6">Choose Payment Method</h3>
 
             <div className="space-y-4">
-              {/* Card */}
+              {/* Card - Stripe Integration */}
               <label className={`flex flex-col p-4 border rounded-xl cursor-pointer transition-all ${paymentMethod === 'card' ? 'border-blue-500 bg-blue-50/10 ring-1 ring-blue-500' : 'border-gray-200 hover:border-gray-300'}`}>
                 <div className="flex items-center gap-3">
                   <input
@@ -128,41 +124,9 @@ const Payment = () => {
                 </div>
 
                 {paymentMethod === "card" && (
-                  <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 pl-7">
-                    <input
-                      type="text"
-                      name="number"
-                      placeholder="Card Number"
-                      value={card.number}
-                      onChange={handleCardChange}
-                      className="col-span-1 md:col-span-2 w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 outline-none bg-white"
-                    />
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Name on card"
-                      value={card.name}
-                      onChange={handleCardChange}
-                      className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 outline-none bg-white"
-                    />
-                    <div className="flex gap-4">
-                      <input
-                        type="text"
-                        name="expiry"
-                        placeholder="MM/YY"
-                        value={card.expiry}
-                        onChange={handleCardChange}
-                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 outline-none bg-white"
-                      />
-                      <input
-                        type="password"
-                        name="cvv"
-                        placeholder="CVV"
-                        value={card.cvv}
-                        onChange={handleCardChange}
-                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 outline-none bg-white"
-                      />
-                    </div>
+                  <div className="mt-6 pl-0 md:pl-7 w-full animate-fade-in-down">
+                    {/* Stripe Container here */}
+                    <StripeContainer onSuccess={handleStripeSuccess} />
                   </div>
                 )}
               </label>
@@ -205,12 +169,15 @@ const Payment = () => {
                 </div>
               </label>
 
-              <button
-                className="w-full py-4 px-6 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all active:scale-95 text-lg mt-4"
-                onClick={reviewOrder}
-              >
-                Review Order
-              </button>
+              {/* Show Review Order button ONLY if NOT using card (Stripe has its own button) */}
+              {paymentMethod !== 'card' && (
+                <button
+                  className="w-full py-4 px-6 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all active:scale-95 text-lg mt-4"
+                  onClick={reviewOrder}
+                >
+                  Review Order
+                </button>
+              )}
             </div>
           </div>
 
